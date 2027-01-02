@@ -1,0 +1,32 @@
+[
+  {
+    "target": "src/ingestion/checkpoint_downloader.py",
+    "baseline_sha256": "2e114bc6d5a8f0ecd694365eab606fa5b74112e109ff9baa089e42f8ff2049cb",
+    "replacement_sha256": "bcd364cbfe3efc813d6835de8804a596a5767de3ace0ca6759a1d3175673a3d9"
+  },
+  {
+    "target": "src/ingestion/crawlers/download_manager.py",
+    "baseline_sha256": "9d1c43bcf8de138ffdf44bb35abe47e80d802412345a66e97c0bcd0f7e8cc7c5",
+    "replacement_sha256": "60e3534a63a0426d5e3de016e81d1dadffc5a7309a41152765cfc1b3beaff9df"
+  },
+  {
+    "target": "src/ingestion/error_classifier.py",
+    "baseline_sha256": "2e20fbb555706280960b084e3fd74932dcb44c362dea55c173cf583cb83cabb6",
+    "replacement_sha256": "24a2d205def84c17f06af1c44ca22d7a3b42035616f48edcc3bcc4602cd8230d"
+  },
+  {
+    "target": "src/ingestion/robots_checker.py",
+    "baseline_sha256": "f642a6d26b71450f10d8051d2986f6dcdac354120d00c225e0d6d5bae7ca8ac6",
+    "replacement_sha256": "09adfe501720fcd090fa4e014fbc7959519d5d5328a08fa27ecfe7a32749d5c9"
+  },
+  {
+    "target": "src/ingestion/source_monitor.py",
+    "baseline_sha256": "27b56cce5f391c4ddd3e56b293fa0f15a8a4082c8631ca6ce3f38023821e34d3",
+    "replacement_sha256": "05a1ec6d4915c0167c9d62bfffc7dbb2f4229c2a49e807202cc685504f5395e2"
+  },
+  {
+    "target": "src/processing/process_corpus.py",
+    "baseline_sha256": "8a599d4f883e621d54827a9f681f3503c62dfcf75ab65cef68fe720d9816adf8",
+    "replacement_sha256": "529476c1bb0df716fc6f28649ed0c13f81e13b9cf8f68b93846105fe53f0a7fb"
+  }
+]

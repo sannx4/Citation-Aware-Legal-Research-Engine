@@ -1,0 +1,37 @@
+"""Offline compatibility monitor. Online listing drift is handled by SchemaState."""
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from src.config import MANIFEST_PATH,SOURCE_SCHEMA_CHANGES_PATH
+from src.ingestion.commercial_intake import parse_manifest,ROOT
+from src.ingestion.commercial_acquisition import SchemaState
+
+@dataclass
+class SchemaIssue:
+    document_id:str
+    source:str
+    severity:str
+    issue:str
+    detail:str=""
+
+def check_html_structure(document_id,source,url):
+    return [SchemaIssue(document_id,source,"HIGH","manual_review_required","No automatic HTML probe permitted")]
+
+def run_source_schema_monitor()->bool:
+    records,rejected=parse_manifest(MANIFEST_PATH)
+    schema=SchemaState(ROOT/"data/processed/commercial/schema")
+    lines=["# Offline source schema monitor","",f"Manifest records: {len(records)}",f"Rejected rows: {len(rejected)}"]
+    bad=len(rejected)
+    for r in records:
+        try:schema.require(r.source)
+        except (ValueError,OSError) as exc:
+            bad+=1;lines.append(f"- {r.document_id}: {exc}")
+    lines.append(f"Blocked/rejected: {bad}")
+    SOURCE_SCHEMA_CHANGES_PATH.parent.mkdir(parents=True,exist_ok=True)
+    SOURCE_SCHEMA_CHANGES_PATH.write_text("\n".join(lines)+"\n",encoding="utf-8")
+    print("\n".join(lines))
+    return bool(records) and bad==0
+
+if __name__=="__main__":
+    raise SystemExit(0 if run_source_schema_monitor() else 2)

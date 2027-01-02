@@ -1,0 +1,6 @@
+source,status,scopes,allowed_hosts,evidence,reviewed_on,expires_on
+ecourts,PENDING,,judgments.ecourts.gov.in,,,
+supreme_court,PENDING,,,,,
+high_court,PENDING,,,,,
+indiacode,PENDING,,indiacode.nic.in,,,
+local,PENDING,,,,,

@@ -1,0 +1,51 @@
+import csv
+import sys
+from datetime import datetime
+from pathlib import Path
+
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+sys.path.append(str(ROOT_DIR))
+
+from src.config import (
+    PARTIAL_DOWNLOADS_DIR,
+    DOWNLOAD_CHECKPOINTS_PATH,
+)
+
+
+def append_checkpoint(row: dict) -> None:
+    DOWNLOAD_CHECKPOINTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    fieldnames = [
+        "document_id",
+        "url",
+        "file_name",
+        "final_path",
+        "part_path",
+        "status",
+        "bytes_downloaded",
+        "timestamp",
+        "error",
+    ]
+
+    file_exists = DOWNLOAD_CHECKPOINTS_PATH.exists()
+
+    with DOWNLOAD_CHECKPOINTS_PATH.open("a", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+
+        if not file_exists:
+            writer.writeheader()
+
+        writer.writerow(row)
+
+
+def is_completed_file(output_path: Path) -> bool:
+    return False  # File presence alone is never verified completion.
+
+
+def checkpoint_download_file(document_id: str,url: str,output_path: Path,timeout: int=60,chunk_size:int=1024*256,*,adapter=None,scope=None,state=None,expected_sha256=""):
+    """Legacy callers without explicit reviewed adapter context are blocked."""
+    from src.ingestion.commercial_acquisition import SourceAdapter,download,Denied
+    if not isinstance(adapter,SourceAdapter) or scope not in {"research","commercial"} or state is None:
+        raise Denied("explicit_reviewed_adapter_required_use_commercial_ops")
+    return download(adapter,url,scope,document_id,output_path.name,Path(state),expected_sha256=expected_sha256)
