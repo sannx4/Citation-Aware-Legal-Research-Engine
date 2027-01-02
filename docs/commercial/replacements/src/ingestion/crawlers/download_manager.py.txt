@@ -1,0 +1,12 @@
+"""Fail-closed commercial downloader. Default is offline dry-run."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+from src.ingestion.commercial_ops import acquire,main
+from src.ingestion.commercial_intake import ROOT
+
+def run_downloads(limit:int|None=None,*,execute=False,scope="research"):
+    return acquire(ROOT,ROOT/"data/raw/manifest_deduped.csv",scope,execute,limit or 10)
+
+if __name__=="__main__":
+    raise SystemExit(main(["acquire",*sys.argv[1:]]))

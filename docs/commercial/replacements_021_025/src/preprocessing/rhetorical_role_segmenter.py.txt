@@ -1,0 +1,140 @@
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+sys.path.append(str(ROOT_DIR))
+
+from src.config import SECTION_SEGMENTS_PATH, RHETORICAL_ROLE_SEGMENTS_PATH
+
+
+ROLE_KEYWORDS = {
+    "FACTS": [
+        "facts",
+        "background",
+        "petitioner",
+        "respondent",
+        "appellant",
+        "accused",
+        "complainant",
+    ],
+    "ISSUES": [
+        "issue",
+        "question",
+        "whether",
+        "point for consideration",
+    ],
+    "ARGUMENTS": [
+        "argued",
+        "submitted",
+        "contended",
+        "learned counsel",
+        "submission",
+    ],
+    "REASONING": [
+        "court observed",
+        "we find",
+        "therefore",
+        "analysis",
+        "reason",
+        "considered",
+    ],
+    "HOLDING": [
+        "held",
+        "we hold",
+        "it is held",
+        "principle laid down",
+    ],
+    "DECISION": [
+        "allowed",
+        "dismissed",
+        "disposed",
+        "ordered",
+        "appeal is",
+        "petition is",
+    ],
+}
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        raise FileNotFoundError(f"Input not found: {path}")
+
+    rows = []
+    with path.open("r", encoding="utf-8") as file:
+        for line in file:
+            if line.strip():
+                rows.append(json.loads(line))
+    return rows
+
+
+def write_jsonl(rows: list[dict], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", encoding="utf-8") as file:
+        for row in rows:
+            file.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def split_paragraphs(text: str) -> list[dict]:
+    from src.preprocessing.commercial_segmentation import paragraphs
+    return paragraphs(text)
+
+
+def classify_role(text: str, fallback_role: str) -> tuple[str, float]:
+    from src.preprocessing.commercial_segmentation import classify
+    role,actor,reason,review=classify(text, fallback_role)
+    return role, 0.0 if review else 0.5  # rule score, not probability
+
+
+def build_role_segments(section_rows: list[dict]) -> list[dict]:
+    from src.preprocessing.commercial_segmentation import classify
+    output=[];case=None;quote_open=False;party_scope=False;quoted_scope=False
+    for section in section_rows:
+        if section["case_id"]!=case:
+            case=section["case_id"];quote_open=False;party_scope=False;quoted_scope=False
+        section_type=section.get("section_type","UNKNOWN")
+        if section.get("section_heading"):
+            party_scope=section_type=="ARGUMENTS";quoted_scope=False
+        for i,p in enumerate(split_paragraphs(section.get("section_text","")),1):
+            t=p["text"]
+            role,actor,reason,review=classify(t,section_type,quote_open,party_scope,quoted_scope)
+            output.append({"role_segment_id":f"{section['section_id']}_ROLE_{i:04d}",
+                "section_id":section["section_id"],"case_id":case,"title":section.get("title",""),
+                "court":section.get("court",""),"year":section.get("year",""),"section_type":section_type,
+                "rhetorical_role":role,"actor":actor,"needs_review":review,"reason":reason,
+                "confidence":0.0 if review else 0.5,"confidence_kind":"uncalibrated_rule_score",
+                "start_char":section["start_char"]+p["start_offset"],"end_char":section["start_char"]+p["end_offset"],"text":t})
+            if actor=="PARTY":party_scope=True
+            if actor=="QUOTED_AUTHORITY" and t.rstrip().endswith(":"):quoted_scope=True
+            if t.count('"')%2:quote_open=not quote_open
+            if t.count("“")>t.count("”"):quote_open=True
+            elif t.count("”")>t.count("“"):quote_open=False
+    return output
+
+
+def main() -> None:
+    sections = read_jsonl(SECTION_SEGMENTS_PATH)
+    role_segments = build_role_segments(sections)
+
+    write_jsonl(role_segments, RHETORICAL_ROLE_SEGMENTS_PATH)
+
+    print("\nRhetorical Role Segmentation Report")
+    print("=" * 70)
+    print(f"Input sections: {len(sections)}")
+    print(f"Role segments created: {len(role_segments)}")
+    print(f"Output saved to: {RHETORICAL_ROLE_SEGMENTS_PATH}")
+    print("=" * 70)
+
+    for row in role_segments[:10]:
+        print(
+            f"{row['role_segment_id']} | "
+            f"{row['rhetorical_role']} | "
+            f"confidence={row['confidence']}"
+        )
+
+
+if __name__ == "__main__":
+    main()
+

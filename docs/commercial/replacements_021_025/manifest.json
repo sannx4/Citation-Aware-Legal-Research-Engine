@@ -1,0 +1,27 @@
+[
+  {
+    "target": "src/ingestion/ocr_detect.py",
+    "baseline_sha256": "16f39e45b36ef32a0b08a182724f0bf6e641c6c39863f6f0fda6db2a156676c4",
+    "replacement_sha256": "243dad42a5228928f120d29ae8b03b99a326ed693585def3b64ec5cb2b15383c"
+  },
+  {
+    "target": "src/ingestion/ocr_extract.py",
+    "baseline_sha256": "7ccf101f2d291d66d261d63b2bd137b60a94aa687cb6e309f006ce68ad64cffb",
+    "replacement_sha256": "c047ff764ab56d3582b86f7d5b23396eeb546fd8558e0d44ebaa5e4a98544cb6"
+  },
+  {
+    "target": "src/preprocessing/legal_cleaner.py",
+    "baseline_sha256": "7fbc3963af3c8eeda813194c0e5ad556eb95b454fe1524dbf7fb7b8109007a03",
+    "replacement_sha256": "ddf3b702ac9b1b71639bed978134a8b19a0addeaa66257d4ec6c313a916a3e50"
+  },
+  {
+    "target": "src/preprocessing/rhetorical_role_segmenter.py",
+    "baseline_sha256": "f0837e12eae07d7ae9b681704fe376ed458449ae5e1ef7ef5201e77f3b8f9fa8",
+    "replacement_sha256": "bca541c381fe61f67841e9fae9e356a0b01863b0a00112aa99d2c16e40a406b4"
+  },
+  {
+    "target": "src/preprocessing/section_segmenter.py",
+    "baseline_sha256": "8a3b8c2021c8ecab6d79052a086456ded1997ac130f88021e6a17dd57e7fabc3",
+    "replacement_sha256": "867c5b290aa6acd5ad80d561ec82f31652d5029bb7aef3c298e35d2a882016e7"
+  }
+]

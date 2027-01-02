@@ -1,0 +1,56 @@
+from __future__ import annotations
+import json
+import sys
+from pathlib import Path
+
+import fitz
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+sys.path.append(str(ROOT_DIR))
+
+from src.config import OCR_QUALITY_REPORT_PATH, OCR_TEXT_DIR, OCR_EXTRACTED_TEXT_PATH
+
+
+def render_page_to_image(page: fitz.Page, zoom: float = 2.0) -> Image.Image:
+    from PIL import Image
+    if not 1 <= zoom <= 4 or (page.rect.width*zoom+2)*(page.rect.height*zoom+2)>16_000_000:
+        raise ValueError("raster_pixel_limit")
+    matrix = fitz.Matrix(zoom, zoom)
+    pixmap = page.get_pixmap(matrix=matrix)
+
+    image = Image.frombytes(
+        "RGB",
+        [pixmap.width, pixmap.height],
+        pixmap.samples,
+    )
+
+    return image
+
+
+def ocr_pdf(file_path: Path, *, config=None, enable_ocr=True) -> tuple[str, list[dict]]:
+    """Return native full text and per-page OCR candidates; never silently substitute."""
+    from src.ingestion.commercial_page_ocr import OCRConfig,extract_pdf
+    records=extract_pdf(file_path,config or OCRConfig(),enable_ocr=enable_ocr)
+    for r in records:
+        r["text"]=r["native_text"]
+        r["char_count"]=len(r["native_text"].strip())
+    return "\n".join(r["text"] for r in records),records
+
+def write_jsonl(records: list[dict], output_path: Path) -> None:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with output_path.open("w", encoding="utf-8") as file:
+        for record in records:
+            file.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def main() -> None:
+    # Old bulk mode wrote unverifiable OCR text to shared outputs.
+    # Use the verified export / isolated demo instead.
+    from src.processing.commercial_document_ops import main as document_main
+    if len(sys.argv)==1:
+        print("Use: python -m src.processing.commercial_document_ops demo or run-export --run-id RUN_ID")
+        raise SystemExit(2)
+    raise SystemExit(document_main(sys.argv[1:]))
+
+if __name__=="__main__":main()
