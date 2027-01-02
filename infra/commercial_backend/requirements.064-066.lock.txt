@@ -1,0 +1,5 @@
+# Additive pinned migration dependencies. Install in Day 062 backend venv.
+-r requirements.lock.txt
+alembic==1.16.5
+Mako==1.3.10
+MarkupSafe==3.0.3
