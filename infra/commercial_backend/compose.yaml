@@ -1,0 +1,43 @@
+# Local-only developer services. Do not deploy this profile publicly.
+name: legal-research-commercial-backend
+services:
+  postgres:
+    profiles: ["backend", "postgres"]
+    image: postgres:16.11-bookworm
+    environment:
+      POSTGRES_DB: legal_commercial_dev
+      POSTGRES_USER: legal_backend
+      POSTGRES_PASSWORD: "${LEGAL_BACKEND_POSTGRES_PASSWORD:?Generate local profile first}"
+    ports:
+      - "127.0.0.1:${LEGAL_BACKEND_POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U legal_backend -d legal_commercial_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 768m
+    cpus: 1.0
+    restart: "no"
+  redis:
+    profiles: ["backend", "redis"]
+    image: redis:7.4.6-alpine
+    environment:
+      REDISCLI_AUTH: "${LEGAL_BACKEND_REDIS_PASSWORD:?Generate local profile first}"
+    command: ["sh", "-c", "exec redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction --requirepass \"$$REDISCLI_AUTH\""]
+    ports:
+      - "127.0.0.1:${LEGAL_BACKEND_REDIS_PORT:-56379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+    cpus: 0.5
+    restart: "no"
+volumes:
+  postgres_data:
+  redis_data:
