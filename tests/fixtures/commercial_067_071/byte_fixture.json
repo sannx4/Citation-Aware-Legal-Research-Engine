@@ -1,0 +1,6 @@
+{
+  "dataset": "SYNTHETIC_BYTE_FIXTURE_NOT_LEGAL_PDF",
+  "text": "%PDF-1.4\n% synthetic fixture\n%%EOF\n",
+  "byte_count": 35,
+  "sha256": "638923c74a6921d379775089bdfe622b65d5c320698616c4904a031cc61d66a1"
+}
